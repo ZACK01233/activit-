@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devine l'Animal du Québec</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #4DA8DA, #1B4F72);
+    margin: 0;
+    text-align: center;
+    color: #fff;
+}
+.container {
+    background: #f0f8ff;
+    color: #000;
+    margin: 30px auto;
+    padding: 30px;
+    max-width: 800px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+h1 { color: #1B4F72; margin-bottom: 20px; }
+.question { font-size: 22px; margin: 20px 0; }
+button, select { padding: 12px 25px; margin: 10px; border-radius: 20px; border: none; font-weight: bold; cursor: pointer; }
+button { background: #F4D03F; transition: 0.3s; }
+button:hover { background: #f1c40f; }
+select { font-size: 16px; }
+.score-board { margin-top: 20px; font-size: 20px; color: #1B4F72; }
+.result { margin-top: 15px; font-weight: bold; font-size:18px; }
+#end-animation { display:none; font-size:28px; color:#28B463; animation:bounce 1s infinite alternate; margin-top:20px; }
+@keyframes bounce { from{transform:translateY(0);} to{transform:translateY(-20px);} }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🎵 Devine l'Animal du Québec</h1>
+
+<div id="quiz-container">
+<div class="question" id="question">Clique sur "Jouer le son" pour commencer !</div>
+<button onclick="playSound()">▶ Jouer le son</button><br>
+<select id="answer"><option value="">Choisis une réponse</option></select><br>
+<button onclick="checkAnswer()">Valider</button>
+<div id="result"></div>
+</div>
+
+<div class="score-board">Pointage : <span id="score">0</span></div>
+<div id="end-animation">🎉 Bravo ! Fin du jeu ! 🎉</div>
+</div>
+
+<script>
+// Liste de questions améliorée, 3 animaux différents par question, sons libres
+const questions = [
+    {animals:["Loup","Orignal","Geai bleu"], correct:"Loup", sound:"https://www.soundjay.com/wolf-sound.mp3", level:"Easy"},
+    {animals:["Castor","Renard","Hibou"], correct:"Hibou", sound:"https://www.soundjay.com/owl-sound.mp3", level:"Medium"},
+    {animals:["Écureuil","Merle","Ours"], correct:"Ours", sound:"https://www.soundjay.com/bear-sound.mp3", level:"Medium"},
+    {animals:["Caribou","Pygargue","Renard"], correct:"Pygargue", sound:"https://www.soundjay.com/eagle-sound.mp3", level:"Hard"},
+    {animals:["Hirondelle","Orignal","Renard"], correct:"Hirondelle", sound:"https://www.soundjay.com/bird-sound.mp3", level:"Hard"}
+];
+
+let current = 0;
+let score = 0;
+
+// Charger la question
+function loadQuestion() {
+    if(current>=questions.length) return endGame();
+    const q = questions[current];
+    document.getElementById("question").innerText = `Question ${current+1} (Niveau ${q.level}) : Quel animal fait ce son ?`;
+    const select = document.getElementById("answer");
+    select.innerHTML = '<option value="">Choisis une réponse</option>';
+    q.animals.forEach(a => { let option = document.createElement("option"); option.value=a; option.text=a; select.add(option); });
+    document.getElementById("result").innerText = "";
+}
+
+// Jouer le son
+function playSound() {
+    if(current>=questions.length) return;
+    let audio = new Audio(questions[current].sound);
+    audio.play();
+}
+
+// Vérifier la réponse
+function checkAnswer() {
+    if(current>=questions.length) return;
+    const answer = document.getElementById("answer").value;
+    if(answer==="") return alert("Choisis une réponse !");
+    const q = questions[current];
+    if(answer===q.correct){
+        score++;
+        document.getElementById("result").innerText = "Bravo ! Correct 🎉";
+        document.getElementById("result").style.color = "green";
+    } else {
+        document.getElementById("result").innerText = `Oups ! Mauvaise réponse 😅 La bonne réponse était : ${q.correct}`;
+        document.getElementById("result").style.color = "red";
+    }
+    current++;
+    document.getElementById("score").innerText = score;
+    loadQuestion();
+}
+
+// Fin du jeu
+function endGame(){
+    document.getElementById("quiz-container").style.display = "none";
+    document.getElementById("end-animation").style.display = "block";
+    alert(`Le jeu est terminé ! Ton score final est : ${score}/${questions.length}`);
+}
+
+// Initialisation
+loadQuestion();
+</script>
+
+</body>
+</html>
